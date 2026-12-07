@@ -1,0 +1,72 @@
+# Ported from ~/.config/nvim/lua/user/plugins/{lsp,lint,zk}.lua
+#
+# Neovim ran these LSPs: lua_ls, julials, rust_analyzer, texlab, clangd,
+# pyright, ruff, plus the `zk` LSP for markdown. Formatting was LSP format on
+# save, and `deno fmt` for markdown (conform.nvim). Helix maps all of that onto
+# per-language `auto-format` + `formatter`, and the servers below.
+
+# ---------------------------------------------------------------------------
+# Language servers
+# ---------------------------------------------------------------------------
+[language-server.zk]
+command = "zk"
+args = ["lsp"]
+
+# cogs/sidekick.scm automatically uses any initialized language server whose
+# name contains "copilot" for Sidekick Next Edit Suggestions. The current
+# Neovim config does not enable a Copilot LSP and copilot-language-server is
+# not installed on this machine, so one is intentionally not attached here.
+# After installing it, define [language-server.copilot] and append "copilot"
+# to the desired languages' language-servers arrays; no Steel changes are
+# needed.
+
+[language-server.rust-analyzer.config.cargo]
+features = "all"
+
+[language-server.rust-analyzer.config.check]
+command = "clippy"
+
+[language-server.rust-analyzer.config.imports.group]
+enable = false            # imports.group.enable = false
+
+[language-server.rust-analyzer.config.completion.postfix]
+enable = false            # completion.postfix.enable = false
+
+# ---------------------------------------------------------------------------
+# Languages
+# ---------------------------------------------------------------------------
+[[language]]
+name = "markdown"
+language-servers = ["zk"]   # zk lsp only, as in the nvim config
+auto-format = true
+# needs `deno` on PATH (as in the nvim conform.nvim setup)
+formatter = { command = "deno", args = ["fmt", "--ext", "md", "-"] }
+
+[[language]]
+name = "rust"
+auto-format = true
+
+[[language]]
+name = "python"
+language-servers = ["pyright", "ruff"]
+auto-format = true
+
+[[language]]
+name = "c"
+auto-format = true
+
+[[language]]
+name = "cpp"
+auto-format = true
+
+[[language]]
+name = "lua"
+auto-format = true
+
+[[language]]
+name = "latex"
+auto-format = true
+
+[[language]]
+name = "julia"
+auto-format = true
