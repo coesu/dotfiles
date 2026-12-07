@@ -1,12 +1,13 @@
-# Base16 Gruvbox dark, hard
+# Base16 Gruvbox Dark Hard
 # Author: Dawid Kurek (dawikur@gmail.com), morhetz (https://github.com/morhetz/gruvbox)
 
-set default-bg                  "#1d2021"
-set default-bg                  "#000000"
-set default-fg                  "#3c3836"
+set font                        "JetBrainsMono Nerd Font 11"
 
-set statusbar-fg                "#bdae93"
-set statusbar-bg                "#504945"
+set default-bg                  "#1d2021"
+set default-fg                  "#d5c4a1"
+
+set statusbar-bg                "#282828"
+set statusbar-fg                "#d5c4a1"
 
 set inputbar-bg                 "#1d2021"
 set inputbar-fg                 "#fbf1c7"
@@ -18,13 +19,24 @@ set notification-error-bg       "#1d2021"
 set notification-error-fg       "#fb4934"
 
 set notification-warning-bg     "#1d2021"
-set notification-warning-fg     "#fb4934"
+set notification-warning-fg     "#fabd2f"
 
-set completion-bg               "#3c3836"
-set completion-fg               "#83a598"
+set completion-bg               "#282828"
+set completion-fg               "#d5c4a1"
 
-set completion-highlight-fg     "#fbf1c7"
+set completion-group-bg         "#3c3836"
+set completion-group-fg         "#83a598"
+
+set completion-highlight-fg     "#1d2021"
 set completion-highlight-bg     "#83a598"
+
+set index-bg                    "#1d2021"
+set index-fg                    "#d5c4a1"
+set index-active-bg             "#83a598"
+set index-active-fg             "#1d2021"
+
+set highlight-color             "rgba(131,165,152,0.5)"
+set highlight-active-color      "rgba(250,189,47,0.6)"
 
 set recolor-lightcolor          "#1d2021"
 set recolor-darkcolor           "#ebdbb2"
@@ -32,4 +44,4 @@ set recolor-darkcolor           "#ebdbb2"
 set recolor                     "false"
 set recolor-keephue             "false"
 
-set selection-clipboard clipboard
+set selection-clipboard         clipboard
