@@ -41,6 +41,12 @@ set -gx MANPAGER 'nvim +Man!'
 set -gx GTK_THEME adw-gtk3-dark
 set -gx ZK_NOTEBOOK_DIR "$HOME/Syncthing/notes"
 
+# Fuzzy finders (Base16 Gruvbox Dark Hard)
+set -gx FZF_DEFAULT_COMMAND 'fd --type f --hidden --exclude .git'
+set -gx SKIM_DEFAULT_COMMAND "$FZF_DEFAULT_COMMAND"
+set -gx FZF_DEFAULT_OPTS '--color=bg+:#3c3836,bg:#1d2021,fg:#d5c4a1,fg+:#fbf1c7,hl:#83a598,hl+:#fabd2f,pointer:#83a598,marker:#b8bb26,prompt:#83a598,info:#bdae93,border:#504945'
+set -gx SKIM_DEFAULT_OPTIONS '--color=bg+:#3c3836,bg:#1d2021,fg:#d5c4a1,fg+:#fbf1c7,matched:#83a598,matched_bg:#1d2021,current:#fbf1c7,current_bg:#3c3836,current_match:#fabd2f,current_match_bg:#3c3836,pointer:#83a598,marker:#b8bb26,prompt:#83a598,info:#bdae93,border:#504945'
+
 fish_add_path --global --move \
     "$HOME/.local/bin" \
     "$CARGO_HOME/bin" \
@@ -52,6 +58,9 @@ if test "$OS" = linux
     fish_add_path --global --append "$HOME/.pixi/bin"
     if set -q XDG_RUNTIME_DIR
         set -gx SSH_AUTH_SOCK "$XDG_RUNTIME_DIR/ssh-agent.socket"
+        if not test -S "$SSH_AUTH_SOCK"; and not set -q REMOTE_CONTAINERS; and not set -q CODESPACES; and not set -q DEVCONTAINER
+            ssh-agent -t 1h -a "$SSH_AUTH_SOCK" >/dev/null 2>&1
+        end
     end
 else if test "$OS" = macos; and test -x /opt/homebrew/bin/brew
     /opt/homebrew/bin/brew shellenv | source
@@ -159,6 +168,21 @@ function screencopy --description 'Copy the newest Desktop screenshot here'
 
     printf 'cp %s .\n' (string escape -- "$newest")
     command cp "$newest" .
+end
+
+if command -q yazi
+    function yy --description 'Launch yazi and cd to the last visited directory'
+        set -l tmp (mktemp -t "yazi-cwd.XXXXXX")
+        yazi $argv --cwd-file="$tmp"
+        if read -z cwd < "$tmp"; and test -n "$cwd"; and test "$cwd" != "$PWD"
+            builtin cd -- "$cwd"
+        end
+        rm -f -- "$tmp"
+    end
+end
+
+if command -q zoxide
+    zoxide init fish | source
 end
 
 if command -q direnv

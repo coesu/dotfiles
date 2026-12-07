@@ -40,6 +40,12 @@ export GTK_THEME=adw-gtk3-dark
 export ZK_NOTEBOOK_DIR="$HOME/Syncthing/notes"
 export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 
+# Fuzzy finders (Base16 Gruvbox Dark Hard)
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+export SKIM_DEFAULT_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_DEFAULT_OPTS='--color=bg+:#3c3836,bg:#1d2021,fg:#d5c4a1,fg+:#fbf1c7,hl:#83a598,hl+:#fabd2f,pointer:#83a598,marker:#b8bb26,prompt:#83a598,info:#bdae93,border:#504945'
+export SKIM_DEFAULT_OPTIONS='--color=bg+:#3c3836,bg:#1d2021,fg:#d5c4a1,fg+:#fbf1c7,matched:#83a598,matched_bg:#1d2021,current:#fbf1c7,current_bg:#3c3836,current_match:#fabd2f,current_match_bg:#3c3836,pointer:#83a598,marker:#b8bb26,prompt:#83a598,info:#bdae93,border:#504945'
+
 # PATH (built once here). Scripts are symlinked into ~/.local/bin by setup.sh.
 typeset -U path   # keep PATH entries unique
 path=(
