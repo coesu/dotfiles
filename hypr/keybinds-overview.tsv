@@ -1,10 +1,13 @@
-SUPER + Return	Open terminal	exec: ghostty
+SUPER + Return	Open terminal (foot)	exec: foot
 SUPER + W	Open browser	exec: helium-browser
 SUPER + R	Open launcher	exec: rofi -matching fuzzy -case-smart -show drun
-SUPER + S	Show status	exec: status script
+SUPER + S	Toggle Waybar	exec: status
 SUPER + F1	Show keybind overview	exec: keybinds-overview
 SUPER + D	Open workflow hub	exec: rofi-hub
+ALT + CTRL + Y	Open typing practice	exec: foot -e ttyper -w 9
+ALT + CTRL + B	Open Bluetooth manager	exec: blueman-manager
 SUPER + Q	Close active window	window.close
+SUPER + comma	Move workspace to next monitor	workspace.move +1
 SUPER + F	Toggle fullscreen	window.fullscreen
 SUPER + Space	Toggle floating	window.float
 SUPER + 1	Switch to workspace 1	focus workspace 1
@@ -27,14 +30,14 @@ SUPER + SHIFT + 7	Move window to workspace 7	window.move workspace 7
 SUPER + SHIFT + 8	Move window to workspace 8	window.move workspace 8
 SUPER + SHIFT + 9	Move window to workspace 9	window.move workspace 9
 SUPER + SHIFT + 0	Move window to workspace 10	window.move workspace 10
-SUPER + M	Move focus left	focus direction left
-SUPER + I	Move focus right	focus direction right
-SUPER + E	Move focus up	focus direction up
-SUPER + N	Move focus down	focus direction down
-SUPER + H	Move focus left	focus direction left
-SUPER + L	Move focus right	focus direction right
-SUPER + K	Move focus up	focus direction up
-SUPER + J	Move focus down	focus direction down
+SUPER + M	Focus left	focus direction left
+SUPER + I	Focus right	focus direction right
+SUPER + E	Focus up	focus direction up
+SUPER + N	Focus down	focus direction down
+SUPER + H	Focus left	focus direction left
+SUPER + L	Focus right	focus direction right
+SUPER + K	Focus up	focus direction up
+SUPER + J	Focus down	focus direction down
 SUPER + CTRL + M	Move window left	window.move direction left
 SUPER + CTRL + I	Move window right	window.move direction right
 SUPER + CTRL + E	Move window up	window.move direction up
@@ -56,7 +59,7 @@ SUPER + mouse:272	Drag window	window.drag
 SUPER + mouse:273	Resize window	window.resize
 XF86AudioRaiseVolume	Increase volume	wpctl volume up
 XF86AudioLowerVolume	Decrease volume	wpctl volume down
-XF86AudioMute	Toggle mute	wpctl mute
+XF86AudioMute	Toggle audio mute	wpctl mute
 XF86AudioMicMute	Toggle microphone mute	wpctl mic mute
 XF86MonBrightnessUp	Increase brightness	brightnessctl up
 XF86MonBrightnessDown	Decrease brightness	brightnessctl down
@@ -64,19 +67,17 @@ XF86AudioNext	Next media track	playerctl next
 XF86AudioPause	Play or pause media	playerctl play-pause
 XF86AudioPlay	Play or pause media	playerctl play-pause
 XF86AudioPrev	Previous media track	playerctl previous
-SUPER + CTRL + SHIFT + S	Take screenshot and edit	grim/slurp/swappy
-SUPER + CTRL + SHIFT + C	Take screenshot to clipboard	grim/slurp/wl-copy
-SUPER + CTRL + SHIFT + Y	Save screenshot	grim/slurp file
+SUPER + CTRL + SHIFT + S	Screenshot region and edit	grim/slurp/swappy
+SUPER + CTRL + SHIFT + C	Screenshot region to clipboard	grim/slurp/wl-copy
+SUPER + CTRL + SHIFT + Y	Save region screenshot	grim/slurp file
 SUPER + SHIFT + O	Add OTP from QR code	otp-gen
 SUPER + SHIFT + R	Copy OTP code	pass otp
 SUPER + SHIFT + A	Select password	dmenu-pass
 SUPER + SHIFT + T	Focus or open PDF	fuzzy-focus-pdf.nu
-SUPER + SHIFT + P	Pick color	hyprpicker
+SUPER + SHIFT + P	Pick color	my-hyprpicker
 SUPER + SHIFT + G	Open PDF	pdf-open
-SUPER + CTRL + F	Open tmux sessionizer	tmux-sessionizer
-SUPER + SHIFT + C	Open today note	nvim ObsidianToday
+SUPER + SHIFT + C	Open today journal note	nvim zk journal
 SUPER + SHIFT + B	Type bookmark	bookmarks
-SUPER + O	Toggle dictation	dictate-toggle
 SUPER + SHIFT + V	Clipboard history	cliphist-rofi
 SUPER + X	Open logout menu	submap logout-menu
 [logout-menu] L	Lock session	logout-menu
@@ -88,5 +89,10 @@ SUPER + X	Open logout menu	submap logout-menu
 [logout-menu] S	Power off	logout-menu
 [logout-menu] SUPER + S	Power off	logout-menu
 [logout-menu] Escape	Close logout menu	logout-menu
-SUPER + C	Send Ctrl+Insert	send shortcut
-SUPER + V	Send Shift+Insert	send shortcut
+SUPER + ALT + A	Ask Codex	codex-rofi
+SUPER + ALT + N	Toggle notification center	swaync-client
+SUPER + ALT + M	Open email (aerc)	foot -a aerc -e aerc
+SUPER + C	Copy (Ctrl+Insert)	send shortcut
+SUPER + V	Paste (Shift+Insert)	send shortcut
+SUPER + Y	Dictation: toggle	ohw toggle
+SUPER + SHIFT + Y	Dictation: cancel	ohw cancel

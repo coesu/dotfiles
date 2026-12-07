@@ -4,25 +4,58 @@
     "spacing": 8,
     "reload_style_on_change": true,
     "modules-left": ["ext/workspaces"],
-    "modules-right": ["wireplumber", "backlight", "battery", "tray", "clock"],
+    "modules-right": [
+        "hyprland/language",
+        "wireplumber",
+        "backlight",
+        "battery",
+        "idle_inhibitor",
+        "custom/notification",
+        "tray",
+        "clock"
+    ],
 
     "ext/workspaces": {
         "format": "{icon}",
         "on-click": "activate",
-        "all-outputs": true,
-        // "persistent-workspaces": {
-        //     "*": 5
-        // },
-        // "format-icons": {
-        //     "1": "1",
-        //     "2": "2",
-        //     "3": "3",
-        //     "4": "4",
-        //     "5": "5",
-        //     "active": "•",
-        //     "visible": "◦",
-        //     "default": "·"
-        // }
+        "all-outputs": true
+    },
+
+    "hyprland/language": {
+        "format": "{short}",
+        "tooltip-format": "{long}",
+        "on-click": "hyprctl switchxkblayout all next"
+    },
+
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": {
+            "activated": "󰅶",
+            "deactivated": "󰾪"
+        },
+        "tooltip-format-activated": "Idle inhibitor active",
+        "tooltip-format-deactivated": "Idle inhibitor inactive"
+    },
+
+    "custom/notification": {
+        "tooltip": false,
+        "format": "{icon}",
+        "format-icons": {
+            "notification": "󰂚",
+            "none": "󰂜",
+            "dnd-notification": "󰂛",
+            "dnd-none": "󰪑",
+            "inhibited-notification": "󰂚",
+            "inhibited-none": "󰂜",
+            "dnd-inhibited-notification": "󰂛",
+            "dnd-inhibited-none": "󰪑"
+        },
+        "return-type": "json",
+        "exec-if": "command -v swaync-client >/dev/null 2>&1",
+        "exec": "swaync-client -swb",
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw",
+        "escape": true
     },
 
     "tray": {
@@ -73,6 +106,9 @@
             "headphone": "",
             "default": ["", "", ""]
         },
-        "on-click": "pavucontrol",
+        "on-click": "term -a floating -e pipemixer",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
+        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
     }
 }

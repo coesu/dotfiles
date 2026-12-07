@@ -225,16 +225,18 @@ bindsym $mod+d mode "resize"
 # Read `man 5 sway-bar` for more information about this section.
 bar {
     position bottom
+    font pango:JetBrainsMono Nerd Font 11
 
     # When the status_command prints a new line to stdout, swaybar updates.
     # The default just shows the current date and time.
     status_command while date +'%Y-%m-%d %X'; do sleep 1; done
 
     colors {
-        statusline #ffffff
-        background #000000
-        inactive_workspace #32323200 #32323200 #ffffff
-        focused_workspace #32323200 #83A598 #000000
+        statusline #d5c4a1
+        background #1d2021
+        inactive_workspace #1d2021 #1d2021 #bdae93
+        focused_workspace #83a598 #83a598 #1d2021
+        urgent_workspace #fb4934 #fb4934 #1d2021
     }
 }
 
@@ -245,7 +247,11 @@ smart_borders on
 
 mouse_warping container
 
-client.focused #83A598 #285577 #ffffff #2e9ef4 #83A598
+# Base16 Gruvbox Dark Hard
+client.focused          #83a598 #3c3836 #fbf1c7 #83a598 #83a598
+client.focused_inactive #3c3836 #282828 #d5c4a1 #3c3836 #3c3836
+client.unfocused        #1d2021 #1d2021 #bdae93 #1d2021 #1d2021
+client.urgent           #fb4934 #fb4934 #1d2021 #fb4934 #fb4934
 
 set $sc ~/.local/bin
 bindsym $mod+Shift+a exec $sc/dmenu-pass
@@ -296,8 +302,9 @@ bindsym $mod+Alt+t exec $sa/chatgpt --title nvim-scratch
 # exec dbus-launch pipewire
 # exec dbus-launch pipewire-pulse
 # exec dbus-launch wireplumber
+exec swaync
 exec syncthing --no-browser
 
-seat seat0 xcursor_theme Bibata-Modern-Ice 24
+seat seat0 xcursor_theme Adwaita 24
 
 include /etc/sway/config.d/*

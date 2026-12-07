@@ -36,15 +36,15 @@ configuration {
     base0F: #d65d0e;
 
     background: @base00;
-    background-alt: @base01;
+    background-alt: #282828;
     foreground: @base05;
     muted: @base04;
-    alternate: #282828;
+    alternate: #242627;
     selected: @base01;
     selected-foreground: @base07;
     active: @base0B;
     urgent: @base08;
-    border-color: @base03;
+    border-color: @base0D;
 
     font: "JetBrainsMono Nerd Font 11";
 }
@@ -55,7 +55,7 @@ window {
     anchor: center;
     border: 2px;
     border-color: @border-color;
-    border-radius: 8px;
+    border-radius: 0px;
     background-color: @background;
 }
 
@@ -71,14 +71,14 @@ inputbar {
     padding: 10px 12px;
     border: 1px;
     border-color: @base02;
-    border-radius: 6px;
+    border-radius: 0px;
     background-color: @background-alt;
     text-color: @foreground;
     children: [prompt, entry];
 }
 
 prompt {
-    text-color: @base0A;
+    text-color: @base0D;
 }
 
 entry {
@@ -89,7 +89,7 @@ entry {
 message {
     margin: 10px 0 0;
     padding: 8px 10px;
-    border-radius: 6px;
+    border-radius: 0px;
     background-color: @background-alt;
     text-color: @foreground;
 }
@@ -110,7 +110,7 @@ listview {
 
 element {
     padding: 8px 10px;
-    border-radius: 6px;
+    border-radius: 0px;
     background-color: transparent;
     text-color: @foreground;
 }
