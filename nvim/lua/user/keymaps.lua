@@ -46,6 +46,10 @@ vim.keymap.set({ "n", "v" }, "<leader>d", [["_d]])
 
 vim.keymap.set("n", "Q", "<nop>")
 
-vim.keymap.set("n", "<leader>c", "<cmd>!cat % | wl-copy<CR>", { desc = "Copy file content" })
+vim.keymap.set("n", "<leader>c", function()
+    local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+    vim.fn.setreg("+", table.concat(lines, "\n"))
+    vim.notify("Copied buffer to clipboard", vim.log.levels.INFO)
+end, { desc = "Copy buffer content" })
 
 vim.keymap.set("n", "<leader>r", '<cmd>!tmux send-keys -t 1 Up Enter<CR><CR>')

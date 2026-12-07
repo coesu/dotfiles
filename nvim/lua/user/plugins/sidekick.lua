@@ -2,7 +2,6 @@ vim.pack.add({
     "https://github.com/folke/sidekick.nvim",
     "https://github.com/folke/noice.nvim",
     "https://github.com/MunifTanjim/nui.nvim",
-    "https://github.com/folke/sidekick.nvim",
     "https://github.com/folke/which-key.nvim",
     "https://github.com/folke/snacks.nvim",
 })

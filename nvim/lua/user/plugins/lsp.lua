@@ -1,10 +1,6 @@
 vim.pack.add({
     "https://github.com/neovim/nvim-lspconfig",
 })
-vim.pack.add({
-    "https://github.com/ray-x/lsp_signature.nvim"
-})
-
 
 vim.lsp.config("lua_ls", {
     settings = { Lua = { workspace = { library = vim.api.nvim_get_runtime_file("", true) } } }
@@ -37,39 +33,24 @@ vim.lsp.config("rust_analyzer", {
 
 vim.lsp.enable({ 'lua_ls', 'julials', 'rust_analyzer', 'texlab', 'clangd', 'pyright', 'ruff' })
 
-
-
 vim.diagnostic.config({ virtual_text = true, virtual_lines = false })
 
-local map = vim.keymap.set
-
 vim.api.nvim_create_autocmd('LspAttach', {
-    group = vim.api.nvim_create_augroup('my.lsp', {}),
+    group = vim.api.nvim_create_augroup('my.lsp', { clear = true }),
     callback = function(args)
-        local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
-        -- Auto-format ("lint") on save.
-        -- Usually not needed if server supports "textDocument/willSaveWaitUntil".
-        if not client:supports_method('textDocument/willSaveWaitUntil')
-            and client:supports_method('textDocument/formatting') then
-            vim.api.nvim_create_autocmd('BufWritePre', {
-                group = vim.api.nvim_create_augroup('my.lsp', { clear = false }),
-                buffer = args.buf,
-                callback = function()
-                    vim.lsp.buf.format({ bufnr = args.buf, id = client.id, timeout_ms = 1000 })
-                end,
-            })
+        local fzf = require("fzf-lua")
+        local function map(lhs, rhs, desc)
+            vim.keymap.set("n", lhs, rhs, { buffer = args.buf, desc = desc })
         end
 
-        map("n", "gd", FzfLua.lsp_definitions, { desc = "Lsp Definition" })
-        map("n", "gr", FzfLua.lsp_references, { desc = "Lsp References" })
-        map("n", "gI", FzfLua.lsp_implementations)
-        map("n", "<leader>D", FzfLua.lsp_typedefs)
-        map("n", "<leader>ca", FzfLua.lsp_code_actions)
-        map("n", "<leader>ws", FzfLua.lsp_live_workspace_symbols, { desc = "[W]orkspace [S]ymbols" })
-        map("n", "gD", FzfLua.lsp_declarations)
-        map("n", "grn", vim.lsp.buf.rename, { desc = "Rename Lsp" })
-
-        local opts = { buffer = args.buf }
-        vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
+        map("gd", fzf.lsp_definitions, "LSP Definition")
+        map("gr", fzf.lsp_references, "LSP References")
+        map("gI", fzf.lsp_implementations, "LSP Implementations")
+        map("gD", fzf.lsp_declarations, "LSP Declarations")
+        map("<leader>D", fzf.lsp_typedefs, "LSP Type Definition")
+        map("<leader>ca", fzf.lsp_code_actions, "LSP Code Actions")
+        map("<leader>ws", fzf.lsp_live_workspace_symbols, "[W]orkspace [S]ymbols")
+        map("grn", vim.lsp.buf.rename, "LSP Rename")
+        map("K", vim.lsp.buf.hover, "LSP Hover")
     end,
 })

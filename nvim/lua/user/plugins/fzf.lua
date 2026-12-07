@@ -33,7 +33,7 @@ vim.keymap.set("n", "<leader>sn", function()
 end, { desc = "[S]earch [N]eovim files" })
 
 vim.keymap.set('', '<C-p>', function()
-    opts = {}
+    local opts = {}
     opts.cmd = 'fd --color=never --hidden --type f --type l --exclude .git'
     local base = vim.fn.fnamemodify(vim.fn.expand('%'), ':h:.:S')
     if base ~= '.' then

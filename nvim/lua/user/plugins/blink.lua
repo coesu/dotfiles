@@ -21,8 +21,8 @@ vim.pack.add({ "https://github.com/saghen/blink.cmp" })
 vim.pack.add({ 'https://github.com/jmbuhr/cmp-pandoc-references' })
 
 local cmp = require('blink.cmp')
-cmp.build():pwait()
 cmp.setup({
+    signature = { enabled = true },
     keymap = {
         preset = "none",
         ["<C-space>"] = { "show", "show_documentation", "hide_documentation" },

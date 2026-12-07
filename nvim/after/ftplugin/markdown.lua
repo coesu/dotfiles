@@ -27,7 +27,7 @@ if require("zk.util").notebook_root(vim.fn.expand('%:p')) ~= nil then
     -- Preview a linked note.
     map("n", "K", "<Cmd>lua vim.lsp.buf.hover()<CR>", opts)
     -- Open the code actions for a visual selection.
-    map("v", "<leader>oa", ":'<,'>lua vim.lsp.buf.range_code_action()<CR>", opts)
+    map("v", "<leader>oa", "<Cmd>lua vim.lsp.buf.code_action()<CR>", opts)
 end
 
 vim.opt_local.conceallevel = 2
