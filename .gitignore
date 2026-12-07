@@ -12,3 +12,8 @@ completions/
 .zcompcache
 .zsh_sessions
 .codex
+.test-config/
+helix/runtime
+__pycache__/
+*.pyc
+*.bak
