@@ -1,14 +1,22 @@
 #!/usr/bin/env sh
+
+set -eu
+
 paths_file=${DOTFILES_PATHS:-$(dirname "$(readlink -f "$0")")/dotfiles-paths}
 [ -r "$paths_file" ] && . "$paths_file"
 : "${DOTFILES_OTP_LIST:=$HOME/otp-list}"
 
-name=$(rofi-dmenu --inputonly --placeholder "OTP entry name" < /dev/null)
+name=$(rofi-dmenu --inputonly --placeholder "OTP entry name" < /dev/null || true)
+[ -n "$name" ] || exit 0
 
-grim -g "$(slurp)" /tmp/qr-screenshot.png
+region=$(slurp || true)
+[ -n "$region" ] || exit 0
 
-qr_data=$(zbarimg -q --raw /tmp/qr-screenshot.png)
+tmp_img=$(mktemp /tmp/qr-screenshot.XXXXXX.png)
+trap 'rm -f "$tmp_img"' EXIT
 
-echo "$qr_data" | pass otp add "$name" && echo "$name" >> "$DOTFILES_OTP_LIST"
+grim -g "$region" "$tmp_img"
+qr_data=$(zbarimg -q --raw "$tmp_img")
+[ -n "$qr_data" ] || exit 1
 
-rm /tmp/qr-screenshot.png
+printf '%s\n' "$qr_data" | pass otp add "$name" && printf '%s\n' "$name" >> "$DOTFILES_OTP_LIST"

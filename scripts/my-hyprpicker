@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 
-FORMAT=$(echo $'rgb\nhex\nhsl\nhsv' | rofi-dmenu)
-COLOR=$(hyprpicker -f $FORMAT)
-echo "${COLOR}" | wl-copy -n
-notify-send "Color picked ${COLOR}"
+set -euo pipefail
+
+format=$(printf 'rgb\nhex\nhsl\nhsv\n' | rofi-dmenu --placeholder "Color format" || true)
+[ -n "$format" ] || exit 0
+
+color=$(hyprpicker -f "$format" || true)
+[ -n "$color" ] || exit 0
+
+printf '%s' "$color" | wl-copy
+notify-send "Color picked" "$color"

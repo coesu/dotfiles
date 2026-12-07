@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+
+set -eu
+
+if command -v footclient >/dev/null 2>&1 \
+    && [ -S "${XDG_RUNTIME_DIR:-/tmp}/foot-${WAYLAND_DISPLAY:-wayland-0}.sock" ]; then
+    exec footclient "$@"
+fi
+
+exec foot "$@"

@@ -7,10 +7,13 @@ local_bin="$HOME/.local/bin"
 dmenu=rofi-dmenu
 [ -x "$script_dir/rofi-dmenu" ] && dmenu="$script_dir/rofi-dmenu"
 
-choice=$(cat <<'EOF' | "$dmenu" --width 760 --placeholder "Select workflow"
+choice=$(cat <<'EOF' | "$dmenu" --width 760 --placeholder "Select workflow" || true
 Launcher
 Clipboard history
 Keybind overview
+Notifications
+Email (aerc)
+Audio mixer
 Focus or open PDF
 Open PDF
 Passwords
@@ -27,10 +30,15 @@ Lock screen
 EOF
 )
 
+[ -n "$choice" ] || exit 0
+
 case "$choice" in
     "Launcher") exec rofi -matching fuzzy -case-smart -show drun ;;
     "Clipboard history") exec "$local_bin/cliphist-rofi" ;;
     "Keybind overview") exec "$local_bin/keybinds-overview" ;;
+    "Notifications") exec swaync-client -t -sw ;;
+    "Email (aerc)") exec "$local_bin/term" -a aerc -e aerc ;;
+    "Audio mixer") exec "$local_bin/term" -a floating -e pipemixer ;;
     "Focus or open PDF") exec "$local_bin/fuzzy-focus-pdf.nu" ;;
     "Open PDF") exec "$local_bin/pdf-open" ;;
     "Passwords") exec "$local_bin/dmenu-pass" ;;
@@ -43,5 +51,5 @@ case "$choice" in
     "Monitor layout: office") exec "$local_bin/monitor_config_office" ;;
     "Monitor layout: mirror") exec "$local_bin/monitor_config_mirror" ;;
     "Monitor layout: remote") exec "$local_bin/monitor_config_remote" ;;
-    "Lock screen") exec hyprlock ;;
+    "Lock screen") exec loginctl lock-session ;;
 esac

@@ -6,7 +6,7 @@ repo_dir=$(cd "$(dirname "$0")/.." && pwd)
 cd "$repo_dir"
 
 echo "Checking shell scripts..."
-for file in scripts/* setup.sh; do
+for file in scripts/* setup.sh mango/autostart.sh; do
     [ -f "$file" ] || continue
     first_line=$(sed -n '1p' "$file")
     case "$first_line" in
@@ -14,6 +14,16 @@ for file in scripts/* setup.sh; do
         *sh*) sh -n "$file" ;;
     esac
 done
+
+if command -v zsh >/dev/null 2>&1; then
+    echo "Checking Zsh configs..."
+    zsh -n .zshenv zsh/.zshenv zsh/.zprofile zsh/.zshrc
+fi
+
+if command -v fish >/dev/null 2>&1; then
+    echo "Checking Fish config..."
+    fish --no-execute fish/config.fish
+fi
 
 echo "Checking Nushell scripts..."
 for file in scripts/*.nu; do
@@ -23,12 +33,32 @@ done
 
 echo "Checking Lua..."
 luac -p hypr/hyprland.lua
+[ -f hypr/bindings.lua ] && luac -p hypr/bindings.lua
 
 echo "Checking Hyprland config..."
 hyprland --verify-config --config hypr/hyprland.lua >/dev/null
 
 echo "Checking TOML..."
-python -c 'import tomllib; tomllib.load(open("starship.toml", "rb"))'
+python - <<'PY'
+import pathlib, tomllib
+
+for path in ("starship.toml", "helix/config.toml", "helix/languages.toml"):
+    p = pathlib.Path(path)
+    if p.exists():
+        tomllib.loads(p.read_text(encoding="utf-8"))
+PY
+
+echo "Checking JSON/JSONC..."
+python - <<'PY'
+import json, pathlib, re
+
+json.loads(pathlib.Path("swaync/config.json").read_text(encoding="utf-8"))
+
+# Waybar supports // comments in JSONC.
+waybar_text = pathlib.Path("waybar/config").read_text(encoding="utf-8")
+waybar_clean = re.sub(r'^\s*//.*$', '', waybar_text, flags=re.MULTILINE)
+json.loads(waybar_clean)
+PY
 
 echo "Checking whitespace..."
 git diff --check

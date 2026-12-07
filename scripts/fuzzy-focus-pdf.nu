@@ -54,12 +54,12 @@ def focus_window [compositor: string, selected: record] {
         let workspace = ($selected.workspace? | default "")
 
         if $workspace != "" {
-            let focus_workspace = ("hl.dsp.focus({ workspace = \"" + $workspace + "\" })")
-            hyprctl dispatch $focus_workspace | ignore
+            let focus_workspace = ('hl.dispatch(hl.dsp.focus({ workspace = "' + $workspace + '" }))')
+            hyprctl eval $focus_workspace | ignore
         }
 
-        let focus_window = ("hl.dsp.focus({ window = \"" + $selector + "\" })")
-        hyprctl dispatch $focus_window | ignore
+        let focus_window = ('hl.dispatch(hl.dsp.focus({ window = "' + $selector + '" }))')
+        hyprctl eval $focus_window | ignore
     } else if $compositor == "sway" {
 
         print $"Raw address: ($selected.address)"

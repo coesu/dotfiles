@@ -1,6 +1,14 @@
-#!/bin/sh
+#!/usr/bin/env sh
+
+set -eu
+
 paths_file=${DOTFILES_PATHS:-$(dirname "$(readlink -f "$0")")/dotfiles-paths}
 [ -r "$paths_file" ] && . "$paths_file"
 : "${DOTFILES_BOOKMARKS_FILE:=$HOME/test.txt}"
 
-ydotool type "$(grep -v '^#' "$DOTFILES_BOOKMARKS_FILE" | rofi-dmenu --placeholder "Select bookmark" | cut -d' ' -f1)"
+[ -r "$DOTFILES_BOOKMARKS_FILE" ] || exit 1
+
+selection=$(grep -v '^#' "$DOTFILES_BOOKMARKS_FILE" | rofi-dmenu --placeholder "Select bookmark" | cut -d' ' -f1 || true)
+[ -n "$selection" ] || exit 0
+
+wtype -- "$selection"

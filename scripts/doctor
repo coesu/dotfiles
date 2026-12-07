@@ -43,20 +43,36 @@ check_installed_or_repo_file() {
 
 echo "Commands"
 for command in \
-    bash git rg fd nu luac python xmllint \
-    hyprland hyprctl rofi ghostty zathura \
+    bash git rg fd jq nu luac python xmllint \
+    hyprland hyprctl waybar swaync swaync-client rofi foot zathura \
     wl-copy wl-paste cliphist pass grim slurp swappy \
-    playerctl wpctl notify-send ydotool wtype hyprpicker zbarimg; do
+    playerctl wpctl notify-send wtype hyprpicker zbarimg; do
     check_command "$command"
 done
 
-for command in foot kitty brightnessctl codex; do
+for command in ghostty kitty aerc pipemixer brightnessctl codex ydotool; do
     check_command "$command" optional
 done
 
 echo
+echo "Polkit agent"
+if [ -x /usr/lib/xfce-polkit/xfce-polkit ] || [ -x /usr/lib/hyprpolkitagent/hyprpolkitagent ]; then
+    printf 'ok      polkit agent\n'
+else
+    printf 'missing polkit agent (/usr/lib/xfce-polkit/xfce-polkit or hyprpolkitagent)\n'
+    missing=1
+fi
+
+echo
 echo "Dotfile paths"
 check_path "$HOME/.config/hypr/hyprland.lua" "Hyprland Lua config"
+check_path "$HOME/.config/foot/foot.ini" "Foot config"
+check_path "$HOME/.config/waybar/config" "Waybar config"
+check_path "$HOME/.config/swaync/config.json" "SwayNC config"
+check_path "$HOME/.config/rofi/config.rasi" "Rofi config"
+check_path "$HOME/.config/gtk-3.0/settings.ini" "GTK3 settings"
+check_path "$HOME/.config/gtk-4.0/settings.ini" "GTK4 settings"
+check_path "$HOME/.config/starship.toml" "Starship config"
 check_installed_or_repo_file "$HOME/.local/bin/rofi-dmenu" "./scripts/rofi-dmenu" "Rofi dmenu wrapper"
 check_installed_or_repo_file "$HOME/.local/bin/rofi-hub" "./scripts/rofi-hub" "Rofi workflow hub"
 check_installed_or_repo_file "$HOME/.local/bin/codex-rofi" "./scripts/codex-rofi" "Rofi Codex workflow"

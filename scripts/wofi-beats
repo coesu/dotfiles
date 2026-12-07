@@ -1,71 +1,64 @@
 #!/usr/bin/env bash
 
-notification(){
-  notify-send "Lofi Stream" "Now Playing: Lofi Radio"
+set -euo pipefail
+
+pid_file="${XDG_RUNTIME_DIR:-/tmp}/lofi-beats.pid"
+
+notification() {
+    notify-send "Lofi Stream" "Now Playing: $1"
 }
 
-menu(){
-  printf "1. Lofi Girl\n"
-  printf "2. Chillhop\n"
-  printf "3. Box Lofi\n"
-  printf "4. The Bootleg Boy\n"
-  printf "5. Radio Spinner\n"
-  printf "6. SmoothChill\n"
-  printf "7. Little Soul\n"
-  printf "8. Fasetya\n"
-  printf "9. Lofi Zone"
+menu() {
+    cat <<'EOF'
+1. Lofi Girl
+2. Chillhop
+3. Box Lofi
+4. The Bootleg Boy
+5. Radio Spinner
+6. SmoothChill
+7. Little Soul
+8. Fasetya
+9. Lofi Zone
+EOF
+}
+
+play_stream() {
+    local label=$1
+    shift
+    notification "$label"
+    mpv "$@" &
+    printf '%s\n' "$!" > "$pid_file"
+    wait "$!" || true
+    rm -f "$pid_file"
 }
 
 main() {
-  choice=$(menu | rofi-dmenu | cut -d. -f1)
+    local choice
+    choice=$(menu | rofi-dmenu --placeholder "Lofi stream" | cut -d. -f1 || true)
+    [ -n "$choice" ] || exit 0
 
-  case $choice in
-    1)
-      notification
-      mpv "https://play.streamafrica.net/lofiradio"
-      return
-      ;;
-    2)
-      notification
-      mpv "http://stream.zeno.fm/fyn8eh3h5f8uv"
-      return
-      ;;
-    3)
-      notification
-      mpv "http://stream.zeno.fm/f3wvbbqmdg8uv"
-      return
-      ;;
-    4)
-      notification ;
-      mpv "http://stream.zeno.fm/0r0xa792kwzuv"
-      return
-      ;;
-    5)
-      notification ;
-      mpv "https://live.radiospinner.com/lofi-hip-hop-64"
-      return
-      ;;
-    6)
-      notification ;
-      mpv "https://media-ssl.musicradio.com/SmoothChill"
-      return
-      ;;
-    7)
-      notification ;
-      mpv --vid=no "https://www.youtube.com/watch?v=NiOxSuEJaTI"
-      return
-      ;;
-    8)
-      notification ;
-      mpv --shuffle --ytdl-raw-options="cookies=/tmp/cookies.txt" --vid=no https://www.youtube.com/playlist\?list\=PLusoefCj_Mkn6dRQMc3MxUGFHLeYT4y49
-      return
-      ;;
-    9)
-      notification ;
-      mpv --shuffle --ytdl-raw-options="cookies=/tmp/cookies.txt" --vid=no https://www.youtube.com/watch?v=GaW13eDQO6s
-      return
-      ;;
-  esac
+    case "$choice" in
+        1) play_stream "Lofi Girl" "https://play.streamafrica.net/lofiradio" ;;
+        2) play_stream "Chillhop" "http://stream.zeno.fm/fyn8eh3h5f8uv" ;;
+        3) play_stream "Box Lofi" "http://stream.zeno.fm/f3wvbbqmdg8uv" ;;
+        4) play_stream "The Bootleg Boy" "http://stream.zeno.fm/0r0xa792kwzuv" ;;
+        5) play_stream "Radio Spinner" "https://live.radiospinner.com/lofi-hip-hop-64" ;;
+        6) play_stream "SmoothChill" "https://media-ssl.musicradio.com/SmoothChill" ;;
+        7) play_stream "Little Soul" --vid=no "https://www.youtube.com/watch?v=NiOxSuEJaTI" ;;
+        8) play_stream "Fasetya" --shuffle --ytdl-raw-options="cookies=/tmp/cookies.txt" --vid=no "https://www.youtube.com/playlist?list=PLusoefCj_Mkn6dRQMc3MxUGFHLeYT4y49" ;;
+        9) play_stream "Lofi Zone" --shuffle --ytdl-raw-options="cookies=/tmp/cookies.txt" --vid=no "https://www.youtube.com/watch?v=GaW13eDQO6s" ;;
+    esac
 }
 
-pkill -f http && notify-send "Lofi Stream" "Lofi Radio stopped" || main
+if [ -f "$pid_file" ]; then
+    pid=$(cat "$pid_file")
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+        kill "$pid" 2>/dev/null || true
+        rm -f "$pid_file"
+        notify-send "Lofi Stream" "Lofi Radio stopped"
+        exit 0
+    fi
+    rm -f "$pid_file"
+fi
+
+main

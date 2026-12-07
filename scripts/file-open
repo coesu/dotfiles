@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 
-# Prompt the user to enter a file extension
-extension=$(echo -e "txt\npdf\njpg\npng\nmp3\nmp4\ngif\nzip\nrar\nhtml\njs\npy\ncpp\njava\nsh\nrs\ntoml\nyml" | rofi-dmenu)
+set -euo pipefail
 
-# Find files with the given extension in the home directory and its subdirectories
-file=$(fd -e "$extension" -I --hidden . ~/ | rofi-dmenu)
+extension=$(printf 'txt\npdf\njpg\npng\nmp3\nmp4\ngif\nzip\nrar\nhtml\njs\npy\ncpp\njava\nsh\nrs\ntoml\nyml\n' | rofi-dmenu --placeholder "File extension" || true)
+[ -n "$extension" ] || exit 0
 
-# Open the selected file
+file=$(fd -e "$extension" -I --hidden . "$HOME" | rofi-dmenu --width 900 --placeholder "Open .$extension file" || true)
+[ -n "$file" ] || exit 0
+
 xdg-open "$file"

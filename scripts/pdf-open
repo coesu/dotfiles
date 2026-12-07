@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
+
+set -euo pipefail
+
 paths_file=${DOTFILES_PATHS:-$HOME/.local/bin/dotfiles-paths}
 [ -r "$paths_file" ] && . "$paths_file"
 
-file=$(fd -e pdf -I . "${DOTFILES_PDF_SEARCH_ROOT:-$HOME}" | rofi-dmenu --width 900 --placeholder "Search PDF files")
-echo "$file"
+file=$(fd -e pdf -I . "${DOTFILES_PDF_SEARCH_ROOT:-$HOME}" | rofi-dmenu --width 900 --placeholder "Search PDF files" || true)
+[ -n "$file" ] || exit 0
+
 xdg-open "$file"

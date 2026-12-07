@@ -58,6 +58,35 @@ format_hypr_static() {
 format_hypr_live() {
   command -v hyprctl >/dev/null 2>&1 || return 1
 
+  if command -v jq >/dev/null 2>&1; then
+    hyprctl -j binds 2>/dev/null | jq -r '
+      def has_mod($mask; $bit): (($mask / $bit) | floor) % 2 == 1;
+      def combo:
+        (if has_mod(.modmask; 64) then "SUPER + " else "" end)
+        + (if has_mod(.modmask; 4) then "CTRL + " else "" end)
+        + (if has_mod(.modmask; 8) then "ALT + " else "" end)
+        + (if has_mod(.modmask; 1) then "SHIFT + " else "" end)
+        + (if (.key // "") != "" then .key else ("code:" + ((.keycode // 0) | tostring)) end);
+      def key_label:
+        (if (.submap // "") != "" and .submap != "reset" then "[" + .submap + "] " else "" end) + combo;
+      def clean_disp:
+        (.dispatcher // "")
+        | if startswith("HL.Dispatcher(") and endswith(")") then .[14:-1]
+          elif startswith("function: ") then "lua"
+          else .
+          end;
+      .[]
+      | select((.dispatcher // "") != "")
+      | [
+          key_label,
+          (if (.description // "") != "" then .description else (clean_disp + (if (.arg // "") != "" then " " + .arg else "" end)) end),
+          clean_disp
+        ]
+      | @tsv
+    ' | awk -F '\t' '{ printf "%-34s  %-48s  %s\n", $1, $2, $3 }'
+    return
+  fi
+
   hyprctl binds 2>/dev/null | awk '
     function trim(value) {
       gsub(/^[ \t]+|[ \t]+$/, "", value)
@@ -78,39 +107,19 @@ format_hypr_live() {
       return combo key
     }
 
-    function description(dispatcher, arg) {
-      if (dispatcher == "exec") return arg
-      if (dispatcher == "workspace") return "Switch to workspace " arg
-      if (dispatcher == "movetoworkspace") return "Move window to workspace " arg
-      if (dispatcher == "movetoworkspacesilent") return "Move window to workspace " arg " silently"
-      if (dispatcher == "movefocus") return "Move focus " arg
-      if (dispatcher == "movewindoworgroup") return "Move window/group " arg
-      if (dispatcher == "resizeactive") return "Resize active window " arg
-      if (dispatcher == "fullscreen") return "Toggle fullscreen"
-      if (dispatcher == "togglefloating") return "Toggle floating"
-      if (dispatcher == "killactive") return "Close active window"
-      if (dispatcher == "togglespecialworkspace") return "Toggle special workspace " arg
-      if (dispatcher == "movecurrentworkspacetomonitor") return "Move workspace to monitor " arg
-      if (dispatcher == "togglegroup") return "Toggle window group"
-      if (dispatcher == "togglesplit") return "Toggle split"
-      if (dispatcher == "submap") return "Enter " arg " keymap"
-      return dispatcher (arg == "" ? "" : " " arg)
-    }
-
     function emit() {
       if (!seen || dispatcher == "") return
 
       combo = key_combo(modmask + 0, key)
       if (submap != "" && submap != "reset") combo = "[" submap "] " combo
-      details = dispatcher
-      if (arg != "") details = details ": " arg
-      printf "%-34s  %-48s  %s\n", combo, description(dispatcher, arg), details
+      label = desc != "" ? desc : (dispatcher (arg == "" ? "" : " " arg))
+      printf "%-34s  %-48s  %s\n", combo, label, dispatcher
     }
 
     /^bind/ {
       emit()
       seen = 1
-      modmask = key = keycode = submap = dispatcher = arg = ""
+      modmask = key = keycode = submap = dispatcher = arg = desc = ""
       next
     }
 
@@ -118,6 +127,7 @@ format_hypr_live() {
     /^[ \t]*submap:/ { sub(/^[ \t]*submap:[ \t]*/, ""); submap = trim($0); next }
     /^[ \t]*key:/ { sub(/^[ \t]*key:[ \t]*/, ""); key = trim($0); next }
     /^[ \t]*keycode:/ { sub(/^[ \t]*keycode:[ \t]*/, ""); keycode = trim($0); next }
+    /^[ \t]*description:/ { sub(/^[ \t]*description:[ \t]*/, ""); desc = trim($0); next }
     /^[ \t]*dispatcher:/ { sub(/^[ \t]*dispatcher:[ \t]*/, ""); dispatcher = trim($0); next }
     /^[ \t]*arg:/ { sub(/^[ \t]*arg:[ \t]*/, ""); arg = trim($0); next }
 
@@ -269,8 +279,8 @@ done
 
 case "$wm" in
   hyprland)
-    if ! binds=$(format_hypr_static) || [ -z "$binds" ]; then
-      binds=$(format_hypr_live)
+    if ! binds=$(format_hypr_live) || [ -z "$binds" ]; then
+      binds=$(format_hypr_static)
     fi
     label="Hyprland"
     ;;

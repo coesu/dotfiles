@@ -11,10 +11,12 @@ pipewire > /dev/null 2>&1 &
 export PULSE_SERVER=unix:$XDG_RUNTIME_DIR/pulse/native
 export PULSE_COOKIE=${XDG_CONFIG_HOME:-$HOME/.config}/pulse/cookie
 
-export QT_QPA_PLATFORMTHEME=qt5ct
-
-export QT_QPA_PLATFORM=wayland
-# export QT_QPA_PLATFORM=xcb
+export GTK_THEME=adw-gtk3-dark
+export GDK_BACKEND="wayland,x11,*"
+export QT_QPA_PLATFORM="wayland;xcb"
+export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+export XCURSOR_THEME=Adwaita
+export XCURSOR_SIZE=24
 
 export XDG_CURRENT_DESKTOP=Hyprland
 export XDG_SESSION_TYPE=wayland
@@ -23,9 +25,13 @@ export MOZ_ENABLE_WAYLAND=1
 
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE PULSE_SERVER PULSE_COOKIE
 
-mako &
+swaync &
 nm-applet &
-blueman-applet &
-/usr/lib/polkit-kde-authentication-agent-1 &
-nextcloud &
+command -v blueman-applet >/dev/null 2>&1 && blueman-applet &
+if [ -x /usr/lib/xfce-polkit/xfce-polkit ]; then
+    /usr/lib/xfce-polkit/xfce-polkit &
+elif [ -x /usr/lib/hyprpolkitagent/hyprpolkitagent ]; then
+    /usr/lib/hyprpolkitagent/hyprpolkitagent &
+fi
+command -v nextcloud >/dev/null 2>&1 && nextcloud &
 foot --server &
