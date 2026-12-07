@@ -1,0 +1,36 @@
+# --- macOS system noise ---
+Library/
+.Trash/
+.DS_Store
+
+# --- Linux system noise ---
+.cache/
+.local/share/Trash/
+.local/state/
+.steam/
+.var/             # flatpak
+snap/
+qmk_firmware/
+.lmstudio/
+
+# --- common heavy/binary dirs (both OSes) ---
+.git/
+node_modules/
+__pycache__/
+.venv/
+venv/
+target/           # rust
+.cargo/
+cargo/
+rustup/
+bun/
+.rustup/
+julia/
+.npm/
+.gradle/
+.m2/
+
+# --- build/output dirs you rarely grep ---
+dist/
+build/
+.next/
